@@ -101,22 +101,79 @@ Evidence: evidence/B-loop.txt. The cooldown was initiated during testing, but it
 
 ## Part C · Secure (Week 12)
 
-Evidence: `evidence/C-threat-model.md`, `evidence/C-gitleaks-before.txt`, `evidence/C-findings.md`,
-`evidence/C-proof.txt`, and a link to a green CI run after your fixes.
+Evidence: `evidence/C-threat-model.md`, `evidence/C-gitleaks-before.txt`,
+`evidence/C-findings.md`, `evidence/C-proof.txt`, and
+`evidence/C-grafana-login.png`.
 
-**C1.** Your top threat, and the fix that answers it.
+Green security CI: https://github.com/ChristineLeow04/netops-lab/actions/runs/50459814575
 
-**C2.** gitleaks found the starter's password. Would it have found `Teras-Lab-2026`? Try it, and say
-what that tells you about relying on a scanner.
+**C1. Your top threat, and the fix that answers it.**
 
-**C3.** After your fixes, which credential has the largest blast radius? Why can't you make it
-smaller?
+My highest-ranked threat was exposure of the shared switch administrator
+password through the repository and its Git history. Anyone obtaining
+that credential could modify both switches over the management APIs.
+I rotated the credentials, moved them into a Git-ignored `.env` file,
+removed hardcoded passwords, and used environment variables for the
+workstation and telemetry collector. The original credential must no
+longer authenticate. Evidence: `evidence/C-threat-model.md`,
+`evidence/C-findings.md` and commit `fc8dc1a`.
 
-**C4.** gNMI in this lab still runs without TLS. What could someone on the path between gnmic and a
-switch do, and what would you need to turn TLS on?
+**C2. Would Gitleaks have found Teras-Lab-2026?**
 
-**C5.** Follow one error burst on uplink1 all the way round the loop: each arrow it crosses, the
-check on that arrow (from Parts A, B or C), and what would happen without that check.
+No. The scratch-directory experiment scanned 26 bytes and reported
+"no leaks found" for `Teras-Lab-2026`. By contrast, the baseline Git
+history scan found five occurrences of the original administrator
+credential. This demonstrates that a scanner's detection rules do not
+identify every weak or human-chosen password. Secret scanning must
+be combined with manual review, strong password generation and
+credential rotation. Evidence: `evidence/C-gitleaks-before.txt` and
+`evidence/C-proof.txt`.
+
+**C3. After the fixes, which credential has the largest blast radius?**
+
+The switch administrator password still has the largest blast radius
+among the lab service credentials. The same administrator account can
+modify configuration on both switches, which is necessary for the
+existing two-switch Ansible deployment and confirmed-commit workflow.
+The monitor account has been restricted to read-only telemetry, and
+CI creates separate disposable credentials. In a production system,
+per-device credentials and narrower role-based permissions would
+further reduce the administrator credential's scope.
+
+**C4. What is the risk of gNMI without TLS, and what is needed?**
+
+An attacker on the network path between gnmic and a switch could
+observe telemetry and authentication traffic, intercept or modify
+messages, or impersonate a device. Switching gnmic to the read-only
+monitor account reduces the effect of credential compromise but does
+not provide transport confidentiality or integrity. Enabling TLS
+would require TLS support on the switch's gNMI server, appropriate
+server certificates and trusted CA material, and gnmic configured
+to verify the server certificate instead of using insecure transport.
+Mutual TLS could additionally authenticate the client.
+
+**C5. Trace an error burst through the remediation loop.**
+
+A fault on uplink1 increases the switch's in-errors counter. The
+switch sends the data to gnmic over gNMI using the read-only monitor
+account; Prometheus scrapes gnmic, and the remediation loop queries
+Prometheus. The loop checks the error rate rather than the accumulated
+counter, verifies that telemetry is complete, checks the alternative
+uplink's health and respects the cooldown. It then changes only
+`cameras_uplink` in the Git-tracked intent and invokes the Ansible
+pipeline.
+
+The pipeline renders the intended configuration, validates it
+against the YANG model, deploys sequentially through NETCONF, uses
+confirmed commits, verifies the result and confirms successful
+changes. Git records the automated decision, while CI provides
+repeatable validation with restricted repository permissions and
+temporary lab credentials. Without the rate and health checks,
+the loop could fail over unnecessarily or choose an unhealthy link;
+without the intent and pipeline controls, it could introduce
+unvalidated or unaudited device changes. Evidence:
+`evidence/B-loop.txt`, `loop/remediate.py`,
+`playbooks/deploy.yaml` and the green security CI run.
 
 ## AI use
 
@@ -127,3 +184,11 @@ Python remediation loop implementation, troubleshooting, interpretation
 of telemetry, and drafting the report answers. I executed the lab
 commands, performed the fault experiments, collected the evidence,
 and verified the resulting network configurations and Git commits.
+
+For Part C, I used ChatGPT to assist with threat modelling,
+identifying security weaknesses, implementing and troubleshooting
+credential management, least privilege, certificate verification,
+dependency pinning, CI permissions and Grafana authentication,
+and drafting the security analysis. I executed the tests, inspected
+the logs and evidence, and verified the GitHub CI result. I retain
+responsibility for explaining and defending the work.
