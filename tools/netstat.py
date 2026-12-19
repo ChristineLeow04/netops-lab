@@ -6,16 +6,14 @@
 import os
 
 import requests
-import urllib3
 
 USER = "admin"
 PASSWORD = os.environ["LAB_ADMIN_PASSWORD"]
-urllib3.disable_warnings()  # the switches' certificates are self-signed
 
 
 def get(switch, path):
     r = requests.get(f"https://{switch}/restconf/data/example-vlans:{path}", auth=(USER, PASSWORD),
-                     headers={"Accept": "application/yang-data+json"}, verify=False, timeout=5)
+                     headers={"Accept": "application/yang-data+json"}, verify=f"/certs/{switch}.crt", timeout=5)
     r.raise_for_status()
     return r.json()
 
