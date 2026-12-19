@@ -9,7 +9,7 @@ vlans:
   - {id: 165, name: cameras}
 
 # The uplink that carries the cameras VLAN between sw1 and sw2: uplink1, or the spare, uplink2.
-cameras_uplink: uplink2
+cameras_uplink: uplink1
 
 switches:
   sw1:                  # the access switch: the cameras plug in here
