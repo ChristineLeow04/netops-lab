@@ -1,13 +1,23 @@
 # Runs on every push: the checks that stop a bad change before it reaches the network.
 name: ci
 on: [push, pull_request]
-permissions: write-all
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Generate temporary lab credentials
+        shell: bash
+        run: |
+          for name in LAB_ADMIN_PASSWORD LAB_MONITOR_PASSWORD GRAFANA_ADMIN_PASSWORD; do
+            value=$(openssl rand -hex 24)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
 
       - name: Start the lab network
         run: docker compose up -d --build --wait sw1 sw2 ws
