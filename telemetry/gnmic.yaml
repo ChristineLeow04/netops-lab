@@ -1,6 +1,4 @@
 # gnmic subscribes to both switches over gNMI, and offers what it receives to Prometheus.
-username: admin
-password: Teras-x7Kq-p2Wv-2026
 insecure: true          # gNMI without TLS: the lab switches don't offer it
 encoding: json_ietf
 

@@ -9,4 +9,4 @@ switches:
     ansible_network_os: default
     ansible_port: 830
     ansible_user: admin
-    ansible_password: Teras-x7Kq-p2Wv-2026
+    ansible_password: "{{ lookup('ansible.builtin.env', 'LAB_ADMIN_PASSWORD') }}"

@@ -9,7 +9,7 @@ import requests
 import urllib3
 
 USER = "admin"
-PASSWORD = os.environ.get("LAB_ADMIN_PASSWORD", "Teras-x7Kq-p2Wv-2026")
+PASSWORD = os.environ["LAB_ADMIN_PASSWORD"]
 urllib3.disable_warnings()  # the switches' certificates are self-signed
 
 

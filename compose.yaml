@@ -11,8 +11,8 @@ services:
       interval: 2s
       retries: 30
     environment:
-      LAB_ADMIN_PASSWORD: Teras-x7Kq-p2Wv-2026
-      LAB_MONITOR_PASSWORD: monitor
+      LAB_ADMIN_PASSWORD: ${LAB_ADMIN_PASSWORD:?set it in .env}
+      LAB_MONITOR_PASSWORD: ${LAB_MONITOR_PASSWORD:?set it in .env}
     volumes: [certs:/certs]
   sw2:
     build: ./lab
@@ -22,13 +22,16 @@ services:
       interval: 2s
       retries: 30
     environment:
-      LAB_ADMIN_PASSWORD: Teras-x7Kq-p2Wv-2026
-      LAB_MONITOR_PASSWORD: monitor
+      LAB_ADMIN_PASSWORD: ${LAB_ADMIN_PASSWORD:?set it in .env}
+      LAB_MONITOR_PASSWORD: ${LAB_MONITOR_PASSWORD:?set it in .env}
     volumes: [certs:/certs]
 
   ws:
     build: ./ws
     command: sleep infinity
+    environment:
+      LAB_ADMIN_PASSWORD: ${LAB_ADMIN_PASSWORD:?set it in .env}
+      LAB_MONITOR_PASSWORD: ${LAB_MONITOR_PASSWORD:?set it in .env}
     volumes:
       - .:/repo
       - certs:/certs:ro
@@ -39,6 +42,9 @@ services:
   gnmic:
     image: ghcr.io/openconfig/gnmic:0.50.0
     command: --config /gnmic.yaml subscribe
+    environment:
+      GNMIC_USERNAME: admin
+      GNMIC_PASSWORD: ${LAB_ADMIN_PASSWORD:?set it in .env}
     volumes: [./telemetry/gnmic.yaml:/gnmic.yaml:ro]
     depends_on: [sw1, sw2]
   prometheus:
