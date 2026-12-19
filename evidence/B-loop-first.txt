@@ -1,0 +1,14 @@
+06:23:16 loop: watching the cameras uplink every 15 s (threshold: 100 errors)
+06:23:16 loop: uplink1 looks fine (0 errors)
+06:23:31 loop: uplink1 has 342 errors: moving the cameras to uplink2
+06:23:46 loop: pipeline succeeded: sw1 ok=8    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0 | sw2 ok=8    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+06:24:01 loop: uplink2 looks fine (0 errors)
+06:24:16 loop: uplink2 looks fine (0 errors)
+06:24:31 loop: uplink2 looks fine (0 errors)
+06:24:46 loop: uplink2 looks fine (0 errors)
+06:25:01 loop: uplink2 looks fine (0 errors)
+06:25:16 loop: uplink2 looks fine (0 errors)
+06:25:51 loop: watching the cameras uplink every 15 s (threshold: 100 errors)
+06:25:51 loop: uplink1 has 5715 errors: moving the cameras to uplink2
+06:26:06 loop: uplink1 has 5715 errors: moving the cameras to uplink2
+06:26:21 loop: uplink1 has 5715 errors: moving the cameras to uplink2
