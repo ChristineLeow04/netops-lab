@@ -1,0 +1,12 @@
+# The switches the pipeline manages, and how to log in to them.
+# sw2, the core switch, comes first: the playbook changes one switch at a time, in this order.
+switches:
+  hosts:
+    sw2:
+    sw1:
+  vars:
+    ansible_connection: ansible.netcommon.netconf
+    ansible_network_os: default
+    ansible_port: 830
+    ansible_user: admin
+    ansible_password: Teras-x7Kq-p2Wv-2026

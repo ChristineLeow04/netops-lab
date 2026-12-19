@@ -1,0 +1,49 @@
+# The pipeline: make every switch match the intent, one switch at a time.
+#
+#   plan     what would change? (nothing changes yet; --diff shows it)
+#   apply    only if something would: lock, load, validate, confirmed commit, unlock
+#   verify   does the switch now match the intent?
+#   confirm  only then make the commit permanent — otherwise the switch rolls back by itself
+#
+#   ansible-playbook playbooks/deploy.yaml --diff
+- name: Make the switches match the intent
+  hosts: switches
+  gather_facts: false
+  serial: 1                 # one switch at a time, in the inventory's order
+  max_fail_percentage: 0    # if a switch fails, stop: don't touch the next one
+  vars_files: [../intent/network.yaml]
+  vars:
+    switch: "{{ inventory_hostname }}"
+    config: "{{ lookup('ansible.builtin.template', '../templates/vlans.xml.j2') }}"
+    confirm_timeout: 120
+  module_defaults:
+    ansible.netcommon.netconf_rpc:
+      xmlns: urn:ietf:params:xml:ns:netconf:base:1.0
+    ansible.netcommon.netconf_config:
+      default_operation: replace   # the intent is the whole truth: what isn't in it goes
+      content: '<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">{{ config }}</config>'
+
+  tasks:
+    - name: Plan — what would change?
+      ansible.netcommon.netconf_config:
+      check_mode: true      # load it into the candidate, compare, then throw it away
+      register: plan
+
+    # TODO (Part A, Step 3): apply the change, but only when the plan found one (when: plan.changed).
+    # Five ansible.netcommon.netconf_rpc tasks, the RPCs you sent by hand in Week 9:
+    #   1. lock the candidate                 rpc: lock       content: <target><candidate/></target>
+    #   2. load the change into it            rpc: edit-config
+    #        content: <target><candidate/></target><default-operation>replace</default-operation><config>{{ config }}</config>
+    #   3. validate it                        rpc: validate   content: <source><candidate/></source>
+    #   4. a confirmed commit                 rpc: commit     with <confirmed/>, a <confirm-timeout> and a <persist> id
+    #   5. unlock                             rpc: unlock
+    # Tip: put them in a `block:` with the `when:` on the block.
+
+    - name: Verify — does the switch now match the intent?
+      ansible.netcommon.netconf_config:
+      check_mode: true
+      register: verify
+      failed_when: verify.changed
+
+    # TODO (Part A, Step 3): confirm the commit (when: plan.changed): rpc commit, with your <persist-id>.
+    # Give the task `tags: [confirm]`, so you can leave it out on purpose (--skip-tags confirm).

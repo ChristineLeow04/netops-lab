@@ -1,0 +1,7 @@
+ansible-core==2.21.7
+ncclient==0.7.2
+jinja2
+pyyaml
+yamllint
+requests
+pygnmi

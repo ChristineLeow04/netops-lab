@@ -1,0 +1,60 @@
+# The camera network, and everything that runs it.
+#   docker compose up -d --build      start it all (the first time takes a few minutes)
+#   docker compose exec ws bash       a shell in the workstation, where you'll work
+#   docker compose down               stop it all (the switches forget their configuration)
+services:
+  sw1:
+    build: ./lab
+    command: python3 labdevice.py --name sw1 --cert-dir /certs
+    healthcheck:            # healthy once NETCONF answers
+      test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('localhost', 830), 2)"]
+      interval: 2s
+      retries: 30
+    environment:
+      LAB_ADMIN_PASSWORD: Teras-x7Kq-p2Wv-2026
+      LAB_MONITOR_PASSWORD: monitor
+    volumes: [certs:/certs]
+  sw2:
+    build: ./lab
+    command: python3 labdevice.py --name sw2 --cert-dir /certs
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; socket.create_connection(('localhost', 830), 2)"]
+      interval: 2s
+      retries: 30
+    environment:
+      LAB_ADMIN_PASSWORD: Teras-x7Kq-p2Wv-2026
+      LAB_MONITOR_PASSWORD: monitor
+    volumes: [certs:/certs]
+
+  ws:
+    build: ./ws
+    command: sleep infinity
+    volumes:
+      - .:/repo
+      - certs:/certs:ro
+    depends_on:
+      sw1: {condition: service_healthy}
+      sw2: {condition: service_healthy}
+
+  gnmic:
+    image: ghcr.io/openconfig/gnmic:0.50.0
+    command: --config /gnmic.yaml subscribe
+    volumes: [./telemetry/gnmic.yaml:/gnmic.yaml:ro]
+    depends_on: [sw1, sw2]
+  prometheus:
+    image: prom/prometheus:latest
+    volumes: [./telemetry/prometheus.yml:/etc/prometheus/prometheus.yml:ro]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:latest
+    environment:             # no login: everyone who opens it is an Admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./telemetry/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./telemetry/grafana/dashboards:/var/lib/grafana/dashboards
+    ports: ["127.0.0.1:3001:3000"]
+
+volumes:
+  certs:

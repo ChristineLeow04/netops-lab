@@ -1,0 +1,39 @@
+# gnmic subscribes to both switches over gNMI, and offers what it receives to Prometheus.
+username: admin
+password: Teras-x7Kq-p2Wv-2026
+insecure: true          # gNMI without TLS: the lab switches don't offer it
+encoding: json_ietf
+
+targets:
+  sw1:9339: {name: sw1}
+  sw2:9339: {name: sw2}
+
+subscriptions:
+  counters:             # counters change all the time: sample them
+    paths:
+      - /ports/port/in-octets
+      - /ports/port/out-octets
+      - /ports/port/in-errors
+    mode: stream
+    stream-mode: sample
+    sample-interval: 10s
+  status:               # state that changes rarely: tell me when it does
+    paths: [/ports/port/oper-status]
+    mode: stream
+    stream-mode: on-change
+    heartbeat-interval: 30s   # ...and remind me every 30 s that it's still true
+
+outputs:
+  prom:
+    type: prometheus
+    listen: :9804
+    strings-as-labels: false
+    event-processors: [status-as-number]
+
+processors:
+  status-as-number:     # Prometheus stores numbers: up -> 1, down -> 0
+    event-strings:
+      value-names: [".*oper-status$"]
+      transforms:
+        - replace: {apply-on: value, old: "^up$", new: "1"}
+        - replace: {apply-on: value, old: "^down$", new: "0"}

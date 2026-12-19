@@ -1,0 +1,23 @@
+# Has anyone changed a switch by hand? Compares each switch with the intent, and changes nothing.
+#
+#   ansible-playbook playbooks/drift.yaml --diff
+- name: Look for drift
+  hosts: switches
+  gather_facts: false
+  vars_files: [../intent/network.yaml]
+  vars:
+    switch: "{{ inventory_hostname }}"
+    config: "{{ lookup('ansible.builtin.template', '../templates/vlans.xml.j2') }}"
+  tasks:
+    - name: Compare the switch with the intent
+      ansible.netcommon.netconf_config:
+        content: '<config xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">{{ config }}</config>'
+        default_operation: replace
+      check_mode: true
+      register: plan
+
+    - name: Report
+      ansible.builtin.assert:
+        that: not plan.changed
+        fail_msg: "DRIFT: {{ inventory_hostname }} doesn't match the intent. The diff above shows how (- on the switch, + in the intent)."
+        success_msg: "{{ inventory_hostname }} matches the intent."

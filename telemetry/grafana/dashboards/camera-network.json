@@ -1,0 +1,24 @@
+{
+  "uid": "camera-network",
+  "title": "Camera network",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": {"from": "now-30m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Uplink traffic in (bits per second)",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "bps"}, "overrides": []},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "8 * rate(ports_port_in_octets{port_name=~\"uplink.*\"}[1m])",
+          "legendFormat": "{{source}} {{port_name}}"
+        }
+      ]
+    }
+  ]
+}

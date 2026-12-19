@@ -1,0 +1,28 @@
+# The camera network's intent: the source of truth. To change the network, change this file,
+# commit it, and run the pipeline. Anything on a switch that isn't here is drift — the pipeline
+# replaces it with what's written here.
+
+# VLANs, on both switches.
+vlans:
+  - {id: 1, name: default}
+  - {id: 10, name: users}
+  # TODO (Part A, Step 1): your cameras VLAN, 1NN, named cameras
+
+# The uplink that carries the cameras VLAN between sw1 and sw2: uplink1, or the spare, uplink2.
+cameras_uplink: uplink1
+
+switches:
+  sw1:                  # the access switch: the cameras plug in here
+    ports:
+      eth1: {access-vlan: 10}
+      eth2: {access-vlan: 10}
+      eth3: {}          # TODO (Part A, Step 1): the cameras' port
+      eth4: {enabled: false}
+      uplink1: {trunk-vlans: [10]}
+      uplink2: {}
+  sw2:                  # the core switch
+    ports:
+      eth1: {access-vlan: 10}
+      eth2: {access-vlan: 10}
+      uplink1: {trunk-vlans: [10]}
+      uplink2: {}

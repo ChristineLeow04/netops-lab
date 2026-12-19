@@ -1,0 +1,25 @@
+# Runs on every push: the checks that stop a bad change before it reaches the network.
+name: ci
+on: [push, pull_request]
+permissions: write-all
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+
+      - name: Start the lab network
+        run: docker compose up -d --build --wait sw1 sw2 ws
+
+      - name: Lint the YAML
+        run: docker compose exec -T ws yamllint .
+
+      - name: Render the intent and check it against the YANG model
+        run: docker compose exec -T ws python3 tools/render.py --check
+
+      - name: Check the playbooks' syntax
+        run: docker compose exec -T ws ansible-playbook playbooks/deploy.yaml playbooks/drift.yaml --syntax-check
+
+      # TODO (Part A, Step 5): deploy to the CI's own switches; then deploy again, and fail
+      # the job unless the second run changed nothing.
