@@ -29,15 +29,39 @@
       check_mode: true      # load it into the candidate, compare, then throw it away
       register: plan
 
-    # TODO (Part A, Step 3): apply the change, but only when the plan found one (when: plan.changed).
-    # Five ansible.netcommon.netconf_rpc tasks, the RPCs you sent by hand in Week 9:
-    #   1. lock the candidate                 rpc: lock       content: <target><candidate/></target>
-    #   2. load the change into it            rpc: edit-config
-    #        content: <target><candidate/></target><default-operation>replace</default-operation><config>{{ config }}</config>
-    #   3. validate it                        rpc: validate   content: <source><candidate/></source>
-    #   4. a confirmed commit                 rpc: commit     with <confirmed/>, a <confirm-timeout> and a <persist> id
-    #   5. unlock                             rpc: unlock
-    # Tip: put them in a `block:` with the `when:` on the block.
+    - name: Apply configuration changes
+      when: plan.changed
+      block:
+        - name: Lock candidate
+          ansible.netcommon.netconf_rpc:
+            rpc: lock
+            content: '<target><candidate/></target>'
+
+        - name: Load configuration into candidate
+          ansible.netcommon.netconf_rpc:
+            rpc: edit-config
+            content: >-
+              <target><candidate/></target>
+              <default-operation>replace</default-operation>
+              <config>{{ config }}</config>
+
+        - name: Validate candidate
+          ansible.netcommon.netconf_rpc:
+            rpc: validate
+            content: '<source><candidate/></source>'
+
+        - name: Confirmed commit
+          ansible.netcommon.netconf_rpc:
+            rpc: commit
+            content: >-
+              <confirmed/>
+              <confirm-timeout>{{ confirm_timeout }}</confirm-timeout>
+              <persist>netops-4965-{{ inventory_hostname }}</persist>
+
+        - name: Unlock candidate
+          ansible.netcommon.netconf_rpc:
+            rpc: unlock
+            content: '<target><candidate/></target>'
 
     - name: Verify — does the switch now match the intent?
       ansible.netcommon.netconf_config:
@@ -45,5 +69,9 @@
       register: verify
       failed_when: verify.changed
 
-    # TODO (Part A, Step 3): confirm the commit (when: plan.changed): rpc commit, with your <persist-id>.
-    # Give the task `tags: [confirm]`, so you can leave it out on purpose (--skip-tags confirm).
+    - name: Confirm commit permanently
+      ansible.netcommon.netconf_rpc:
+        rpc: commit
+        content: '<persist-id>netops-4965-{{ inventory_hostname }}</persist-id>'
+      when: plan.changed
+      tags: [confirm]

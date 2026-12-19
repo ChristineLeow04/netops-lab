@@ -1,0 +1,29 @@
+=== Test 1: Invalid VLAN name (Users) ===
+sw1: INVALID
+libyang err : Unsatisfied pattern - "Users" does not conform to "[a-z][a-z0-9-]*". (/example-vlans:vlans/vlan[id='10']/name) (line 8)
+libyang err : Mandatory node "name" instance does not exist. (/example-vlans:vlans/vlan[id='10'])
+YANGLINT[E]: Failed to parse input data file "sw1's configuration".
+sw2: INVALID
+libyang err : Unsatisfied pattern - "Users" does not conform to "[a-z][a-z0-9-]*". (/example-vlans:vlans/vlan[id='10']/name) (line 8)
+libyang err : Mandatory node "name" instance does not exist. (/example-vlans:vlans/vlan[id='10'])
+YANGLINT[E]: Failed to parse input data file "sw2's configuration".
+=== Test 2: Invalid VLAN ID (5000) ===
+sw1: INVALID
+libyang err : Unsatisfied range - value "5000" is out of the allowed range. (/example-vlans:vlans/vlan/id) (line 11)
+libyang err : List instance is missing its key "id". (/example-vlans:vlans/vlan) (line 13)
+libyang err : Unsatisfied range - value "5000" is out of the allowed range. (/example-vlans:ports/port[name='uplink1']/trunk-vlans) (line 35)
+libyang err : Invalid leafref value "165" - no target instance "/vl:vlans/vl:vlan/vl:id" with the same value. (/example-vlans:ports/port[name='eth3']/access-vlan)
+YANGLINT[E]: Failed to parse input data file "sw1's configuration".
+sw2: INVALID
+libyang err : Unsatisfied range - value "5000" is out of the allowed range. (/example-vlans:vlans/vlan/id) (line 11)
+libyang err : List instance is missing its key "id". (/example-vlans:vlans/vlan) (line 13)
+libyang err : Unsatisfied range - value "5000" is out of the allowed range. (/example-vlans:ports/port[name='uplink1']/trunk-vlans) (line 27)
+YANGLINT[E]: Failed to parse input data file "sw2's configuration".
+=== Test 3: Non-existent access VLAN (99) ===
+sw1: INVALID
+libyang err : Invalid leafref value "99" - no target instance "/vl:vlans/vl:vlan/vl:id" with the same value. (/example-vlans:ports/port[name='eth3']/access-vlan)
+YANGLINT[E]: Failed to parse input data file "sw1's configuration".
+sw2: valid
+=== Final validation after restoring intent ===
+sw1: valid
+sw2: valid

@@ -1,0 +1,109 @@
+
+PLAY [Make the switches match the intent] **************************************
+
+TASK [Plan — what would change?] ***********************************************
+--- before
++++ after
+@@ -7,6 +7,10 @@
+       <vlan>
+         <id>10</id>
+         <name>users</name>
++      </vlan>
++      <vlan>
++        <id>165</id>
++        <name>cameras</name>
+       </vlan>
+     </vlans>
+     <ports xmlns="urn:example:vlans">
+@@ -21,6 +25,7 @@
+       <port>
+         <name>uplink1</name>
+         <trunk-vlans>10</trunk-vlans>
++        <trunk-vlans>165</trunk-vlans>
+       </port>
+       <port>
+         <name>uplink2</name>
+
+changed: [sw2]
+
+TASK [Lock candidate] **********************************************************
+ok: [sw2]
+
+TASK [Load configuration into candidate] ***************************************
+ok: [sw2]
+
+TASK [Validate candidate] ******************************************************
+ok: [sw2]
+
+TASK [Confirmed commit] ********************************************************
+ok: [sw2]
+
+TASK [Unlock candidate] ********************************************************
+ok: [sw2]
+
+TASK [Verify — does the switch now match the intent?] **************************
+ok: [sw2]
+
+TASK [Confirm commit permanently] **********************************************
+ok: [sw2]
+
+PLAY [Make the switches match the intent] **************************************
+
+TASK [Plan — what would change?] ***********************************************
+--- before
++++ after
+@@ -7,6 +7,10 @@
+       <vlan>
+         <id>10</id>
+         <name>users</name>
++      </vlan>
++      <vlan>
++        <id>165</id>
++        <name>cameras</name>
+       </vlan>
+     </vlans>
+     <ports xmlns="urn:example:vlans">
+@@ -20,6 +24,7 @@
+       </port>
+       <port>
+         <name>eth3</name>
++        <access-vlan>165</access-vlan>
+       </port>
+       <port>
+         <name>eth4</name>
+@@ -28,6 +33,7 @@
+       <port>
+         <name>uplink1</name>
+         <trunk-vlans>10</trunk-vlans>
++        <trunk-vlans>165</trunk-vlans>
+       </port>
+       <port>
+         <name>uplink2</name>
+
+changed: [sw1]
+
+TASK [Lock candidate] **********************************************************
+ok: [sw1]
+
+TASK [Load configuration into candidate] ***************************************
+ok: [sw1]
+
+TASK [Validate candidate] ******************************************************
+ok: [sw1]
+
+TASK [Confirmed commit] ********************************************************
+ok: [sw1]
+
+TASK [Unlock candidate] ********************************************************
+ok: [sw1]
+
+TASK [Verify — does the switch now match the intent?] **************************
+ok: [sw1]
+
+TASK [Confirm commit permanently] **********************************************
+ok: [sw1]
+
+PLAY RECAP *********************************************************************
+sw1                        : ok=8    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+sw2                        : ok=8    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

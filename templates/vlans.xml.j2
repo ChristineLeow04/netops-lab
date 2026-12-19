@@ -1,8 +1,8 @@
 {#
-  One switch's configuration, made from the intent. The variable `switch` says which: sw1 or sw2.
-  The output is plain example-vlans data — yanglint can check it, and the pipeline sends it.
-  Rule: only write a leaf when the intent gives it. No defaults, no guesses.
+  One switch's configuration, made from the intent.
+  Only write a leaf when the intent gives it.
 #}
+{% set cameras_vlan = vlans | selectattr('name', 'equalto', 'cameras') | map(attribute='id') | first %}
 <vlans xmlns="urn:example:vlans">
 {% for v in vlans %}
   <vlan>
@@ -18,13 +18,15 @@
 {% if p.enabled is defined %}
     <enabled>{{ p.enabled | string | lower }}</enabled>
 {% endif %}
-{#
-  TODO (Part A, Step 1):
-  - access-vlan, when the port has one (a name with a hyphen needs brackets: p['access-vlan']);
-  - one <trunk-vlans> element for each VLAN in the port's trunk-vlans;
-  - and on the port named by cameras_uplink, the cameras VLAN too. Don't write the cameras
-    VLAN's number here: find it in `vlans`, by its name. (Hint: selectattr, map, first.)
-#}
+{% if 'access-vlan' in p %}
+    <access-vlan>{{ p['access-vlan'] }}</access-vlan>
+{% endif %}
+{% for vlan in p.get('trunk-vlans', []) %}
+    <trunk-vlans>{{ vlan }}</trunk-vlans>
+{% endfor %}
+{% if name == cameras_uplink %}
+    <trunk-vlans>{{ cameras_vlan }}</trunk-vlans>
+{% endif %}
   </port>
 {% endfor %}
 </ports>

@@ -1,0 +1,57 @@
+
+PLAY [Make the switches match the intent] **************************************
+
+TASK [Plan — what would change?] ***********************************************
+ok: [sw2]
+
+TASK [Lock candidate] **********************************************************
+skipping: [sw2]
+
+TASK [Load configuration into candidate] ***************************************
+skipping: [sw2]
+
+TASK [Validate candidate] ******************************************************
+skipping: [sw2]
+
+TASK [Confirmed commit] ********************************************************
+skipping: [sw2]
+
+TASK [Unlock candidate] ********************************************************
+skipping: [sw2]
+
+TASK [Verify — does the switch now match the intent?] **************************
+ok: [sw2]
+
+TASK [Confirm commit permanently] **********************************************
+skipping: [sw2]
+
+PLAY [Make the switches match the intent] **************************************
+
+TASK [Plan — what would change?] ***********************************************
+ok: [sw1]
+
+TASK [Lock candidate] **********************************************************
+skipping: [sw1]
+
+TASK [Load configuration into candidate] ***************************************
+skipping: [sw1]
+
+TASK [Validate candidate] ******************************************************
+skipping: [sw1]
+
+TASK [Confirmed commit] ********************************************************
+skipping: [sw1]
+
+TASK [Unlock candidate] ********************************************************
+skipping: [sw1]
+
+TASK [Verify — does the switch now match the intent?] **************************
+ok: [sw1]
+
+TASK [Confirm commit permanently] **********************************************
+skipping: [sw1]
+
+PLAY RECAP *********************************************************************
+sw1                        : ok=2    changed=0    unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+sw2                        : ok=2    changed=0    unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+

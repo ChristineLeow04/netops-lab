@@ -6,7 +6,7 @@
 vlans:
   - {id: 1, name: default}
   - {id: 10, name: users}
-  # TODO (Part A, Step 1): your cameras VLAN, 1NN, named cameras
+  - {id: 165, name: cameras}
 
 # The uplink that carries the cameras VLAN between sw1 and sw2: uplink1, or the spare, uplink2.
 cameras_uplink: uplink1
@@ -16,7 +16,7 @@ switches:
     ports:
       eth1: {access-vlan: 10}
       eth2: {access-vlan: 10}
-      eth3: {}          # TODO (Part A, Step 1): the cameras' port
+      eth3: {access-vlan: 165}
       eth4: {enabled: false}
       uplink1: {trunk-vlans: [10]}
       uplink2: {}
