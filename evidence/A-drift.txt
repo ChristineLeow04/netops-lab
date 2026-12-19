@@ -1,0 +1,172 @@
+=== Drift detection before remediation ===
+
+PLAY [Look for drift] **********************************************************
+
+TASK [Compare the switch with the intent] **************************************
+ok: [sw1]
+--- before
++++ after
+@@ -7,10 +7,6 @@
+       <vlan>
+         <id>10</id>
+         <name>users</name>
+-      </vlan>
+-      <vlan>
+-        <id>99</id>
+-        <name>temp</name>
+       </vlan>
+       <vlan>
+         <id>165</id>
+@@ -24,7 +20,7 @@
+       </port>
+       <port>
+         <name>eth2</name>
+-        <access-vlan>99</access-vlan>
++        <access-vlan>10</access-vlan>
+       </port>
+       <port>
+         <name>uplink1</name>
+
+changed: [sw2]
+
+TASK [Report] ******************************************************************
+[ERROR]: Task failed: Action failed: DRIFT: sw2 doesn't match the intent. The diff above shows how (- on the switch, + in the intent).
+Origin: /repo/playbooks/drift.yaml:19:7
+
+17       register: plan
+18
+19     - name: Report
+         ^ column 7
+
+fatal: [sw2]: FAILED! => {
+    "assertion": "not plan.changed",
+    "changed": false,
+    "evaluated_to": false,
+    "msg": "DRIFT: sw2 doesn't match the intent. The diff above shows how (- on the switch, + in the intent)."
+}
+ok: [sw1] => {
+    "changed": false,
+    "msg": "sw1 matches the intent."
+}
+
+PLAY RECAP *********************************************************************
+sw1                        : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+sw2                        : ok=1    changed=1    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+
+=== Remediation: enforce original intent ===
+
+PLAY [Make the switches match the intent] **************************************
+
+TASK [Plan — what would change?] ***********************************************
+--- before
++++ after
+@@ -7,10 +7,6 @@
+       <vlan>
+         <id>10</id>
+         <name>users</name>
+-      </vlan>
+-      <vlan>
+-        <id>99</id>
+-        <name>temp</name>
+       </vlan>
+       <vlan>
+         <id>165</id>
+@@ -24,7 +20,7 @@
+       </port>
+       <port>
+         <name>eth2</name>
+-        <access-vlan>99</access-vlan>
++        <access-vlan>10</access-vlan>
+       </port>
+       <port>
+         <name>uplink1</name>
+
+changed: [sw2]
+
+TASK [Lock candidate] **********************************************************
+ok: [sw2]
+
+TASK [Load configuration into candidate] ***************************************
+ok: [sw2]
+
+TASK [Validate candidate] ******************************************************
+ok: [sw2]
+
+TASK [Confirmed commit] ********************************************************
+ok: [sw2]
+
+TASK [Unlock candidate] ********************************************************
+ok: [sw2]
+
+TASK [Verify — does the switch now match the intent?] **************************
+ok: [sw2]
+
+TASK [Confirm commit permanently] **********************************************
+ok: [sw2]
+
+PLAY [Make the switches match the intent] **************************************
+
+TASK [Plan — what would change?] ***********************************************
+ok: [sw1]
+
+TASK [Lock candidate] **********************************************************
+skipping: [sw1]
+
+TASK [Load configuration into candidate] ***************************************
+skipping: [sw1]
+
+TASK [Validate candidate] ******************************************************
+skipping: [sw1]
+
+TASK [Confirmed commit] ********************************************************
+skipping: [sw1]
+
+TASK [Unlock candidate] ********************************************************
+skipping: [sw1]
+
+TASK [Verify — does the switch now match the intent?] **************************
+ok: [sw1]
+
+TASK [Confirm commit permanently] **********************************************
+skipping: [sw1]
+
+PLAY RECAP *********************************************************************
+sw1                        : ok=2    changed=0    unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+sw2                        : ok=8    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+sw1  VLANs: 1 default, 10 users, 165 cameras
+     port     status access trunk        in-errors    in-octets
+     eth1     up     10     -                    0     44791190
+     eth2     up     10     -                    0     44777771
+     eth3     up     165    -                    0     44466573
+     eth4     down   -      -                    0            0
+     uplink1  up     -      10,165               0    890546420
+     uplink2  up     -      -                    0     72661842
+sw2  VLANs: 1 default, 10 users, 165 cameras
+     port     status access trunk        in-errors    in-octets
+     eth1     up     10     -                    0     44669868
+     eth2     up     10     -                    0     44702102
+     uplink1  up     -      10,165               0    883578440
+     uplink2  up     -      -                    0     72080499
+=== Drift detection after remediation ===
+
+PLAY [Look for drift] **********************************************************
+
+TASK [Compare the switch with the intent] **************************************
+ok: [sw2]
+ok: [sw1]
+
+TASK [Report] ******************************************************************
+ok: [sw2] => {
+    "changed": false,
+    "msg": "sw2 matches the intent."
+}
+ok: [sw1] => {
+    "changed": false,
+    "msg": "sw1 matches the intent."
+}
+
+PLAY RECAP *********************************************************************
+sw1                        : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+sw2                        : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

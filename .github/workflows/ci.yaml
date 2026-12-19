@@ -21,5 +21,12 @@ jobs:
       - name: Check the playbooks' syntax
         run: docker compose exec -T ws ansible-playbook playbooks/deploy.yaml playbooks/drift.yaml --syntax-check
 
-      # TODO (Part A, Step 5): deploy to the CI's own switches; then deploy again, and fail
-      # the job unless the second run changed nothing.
+      - name: Deploy the intended configuration
+        run: docker compose exec -T ws ansible-playbook playbooks/deploy.yaml --diff
+
+      - name: Deploy again and verify idempotency
+        run: |
+          set -o pipefail
+          docker compose exec -T ws ansible-playbook playbooks/deploy.yaml | tee deploy-second.txt
+          grep -E '^sw1[[:space:]]*:[[:space:]]+ok=[0-9]+[[:space:]]+changed=0[[:space:]]' deploy-second.txt
+          grep -E '^sw2[[:space:]]*:[[:space:]]+ok=[0-9]+[[:space:]]+changed=0[[:space:]]' deploy-second.txt
