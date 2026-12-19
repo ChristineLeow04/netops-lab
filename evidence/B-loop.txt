@@ -1,0 +1,25 @@
+06:33:25 loop: watching every 15s; threshold=10.0 errors/s; cooldown=60s; dry-run=False
+06:33:25 loop: uplink1 looks fine (0.00 errors/s)
+06:33:40 loop: uplink1 looks fine (6.14 errors/s)
+06:33:55 loop: uplink1 failing (11.14 errors/s): moving cameras to healthy uplink2
+06:33:56 loop: intent committed: e77d573
+06:34:12 loop: pipeline succeeded: sw1                        : ok=8    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0 | sw2                        : ok=8    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+06:34:12 loop: cooldown started (60s)
+06:34:27 loop: uplink2 failing (35.07 errors/s), but uplink1 is unhealthy: NOT moving
+06:34:42 loop: uplink2 failing (49.61 errors/s), but uplink1 is unhealthy: NOT moving
+06:34:57 loop: uplink2 failing (51.39 errors/s), but uplink1 is unhealthy: NOT moving
+06:35:12 loop: uplink2 failing (49.38 errors/s), but uplink1 is unhealthy: NOT moving
+06:35:27 loop: uplink2 failing (48.79 errors/s), but uplink1 is unhealthy: NOT moving
+06:35:42 loop: uplink2 failing (48.86 errors/s), but uplink1 is unhealthy: NOT moving
+06:35:57 loop: uplink2 failing (49.12 errors/s), but uplink1 is unhealthy: NOT moving
+06:36:12 loop: uplink2 failing (48.54 errors/s), but uplink1 is unhealthy: NOT moving
+06:36:27 loop: uplink2 failing (48.40 errors/s): moving cameras to healthy uplink1
+06:36:28 loop: intent committed: 05b176c
+06:36:43 loop: pipeline succeeded: sw1                        : ok=8    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0 | sw2                        : ok=8    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+06:36:43 loop: cooldown started (60s)
+06:36:58 loop: uplink1 looks fine (0.00 errors/s)
+05b176c loop: move cameras uplink2 to uplink1 (48.40 errors/s)
+e77d573 loop: move cameras uplink1 to uplink2 (11.14 errors/s)
+20562f7 Implement trustworthy telemetry-driven remediation loop
+c5008ae Complete Week 11 telemetry and Grafana dashboard
+79c1048 Complete Week 10 Part A report and CI evidence
